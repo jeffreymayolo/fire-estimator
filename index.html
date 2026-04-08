@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRE Calculator — Your Path to Financial Independence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.15);
+    --text: #1A1A18;
+    --text-muted: #6B6960;
+    --text-faint: #9E9B92;
+    --coast-bg: #E8F4EC;
+    --coast-text: #1D6A3A;
+    --coast-accent: #2D9B52;
+    --barista-bg: #FEF3E2;
+    --barista-text: #8A5A0A;
+    --barista-accent: #D4880E;
+    --full-bg: #EEF0FE;
+    --full-text: #3A3AB0;
+    --full-accent: #5555E0;
+    --chart-portfolio: #4A4AE0;
+    --chart-fire: #C4C0B4;
+    --chart-barista: #2D9B52;
+    --radius: 16px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .logo span { color: var(--full-accent); }
+  .header-tag {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Layout */
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 3rem 0 2.5rem;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--full-accent);
+  }
+  .hero p {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  /* Section labels */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  /* Input section */
+  .inputs-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-group label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .input-group .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-group .prefix {
+    position: absolute;
+    left: 10px;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    pointer-events: none;
+  }
+  .input-group .suffix {
+    position: absolute;
+    right: 10px;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    pointer-events: none;
+  }
+  .input-group input {
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    font-size: 14px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    padding: 0 10px;
+  }
+  .input-group input.has-prefix { padding-left: 22px; }
+  .input-group input.has-suffix { padding-right: 24px; }
+  .input-group input:focus {
+    outline: none;
+    border-color: var(--full-accent);
+    box-shadow: 0 0 0 3px rgba(85,85,224,0.12);
+    background: var(--surface);
+  }
+
+  /* Snapshot */
+  .snapshot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .snap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .snap-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .snap-value { font-size: 26px; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--text); line-height: 1.2; }
+  .snap-sub { font-size: 11px; color: var(--text-faint); margin-top: 3px; }
+
+  /* Milestone cards */
+  .milestone-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .milestone-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    width: fit-content;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+  .badge-coast { background: var(--coast-bg); color: var(--coast-text); }
+  .badge-barista { background: var(--barista-bg); color: var(--barista-text); }
+  .badge-full { background: var(--full-bg); color: var(--full-text); }
+
+  .milestone-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+  .milestone-year {
+    font-family: 'DM Serif Display', serif;
+    font-size: 40px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .milestone-year.coast { color: var(--coast-accent); }
+  .milestone-year.barista { color: var(--barista-accent); }
+  .milestone-year.full { color: var(--full-accent); }
+  .milestone-year.now { color: var(--coast-accent); font-size: 32px; }
+
+  .milestone-meta { font-size: 12px; color: var(--text-faint); margin-bottom: 12px; }
+  .milestone-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: auto;
+  }
+
+  /* Full FIRE details */
+  .details-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .details-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+  .detail-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .detail-big {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--full-accent);
+    margin-bottom: 4px;
+  }
+  .detail-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--full-accent);
+    margin-bottom: 4px;
+  }
+  .detail-sub { font-size: 12px; color: var(--text-faint); }
+
+  /* Chart section */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 1rem;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .chart-wrap { position: relative; width: 100%; height: 340px; }
+
+  /* Assumptions */
+  .assumptions {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    box-shadow: var(--shadow);
+  }
+  .assumptions strong { color: var(--text); font-weight: 500; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 12px;
+    color: var(--text-faint);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  /* Divider */
+  .divider { margin: 2rem 0; }
+
+  @media (max-width: 600px) {
+    .page { padding: 1rem 1rem 3rem; }
+    .hero { padding: 2rem 0 1.5rem; }
+    .detail-big { font-size: 36px; }
+    .milestone-year { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">fire<span>calc</span></div>
+  <div class="header-tag">Financial Independence Calculator</div>
+</header>
+
+<div class="page">
+
+  <div class="hero">
+    <h1>When can you stop<br><em>working forever?</em></h1>
+    <p>Enter your numbers below and we'll map out every FIRE milestone on your path to financial independence.</p>
+  </div>
+
+  <!-- Inputs -->
+  <div class="inputs-card">
+    <div class="section-label">Your numbers</div>
+    <div class="input-grid">
+      <div class="input-group">
+        <label>Current portfolio</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="portfolio" value="218000" step="1000" class="has-prefix">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Annual spending</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="spending" value="70000" step="1000" class="has-prefix">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Annual contributions</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="contributions" value="42000" step="1000" class="has-prefix">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Current age</label>
+        <div class="input-wrap">
+          <input type="number" id="age" value="27" step="1">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Expected return</label>
+        <div class="input-wrap">
+          <input type="number" id="returnRate" value="7" step="0.5" class="has-suffix">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Inflation rate</label>
+        <div class="input-wrap">
+          <input type="number" id="inflation" value="2" step="0.5" class="has-suffix">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Part-time income (Barista)</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="baristaIncome" value="35000" step="1000" class="has-prefix">
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Withdrawal rate</label>
+        <div class="input-wrap">
+          <input type="number" id="withdrawalRate" value="4" step="0.1" class="has-suffix">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snapshot -->
+  <div class="section-label">Current snapshot</div>
+  <div class="snapshot-grid">
+    <div class="snap-card">
+      <div class="snap-label">Portfolio value</div>
+      <div class="snap-value" id="snap-portfolio">$218k</div>
+    </div>
+    <div class="snap-card">
+      <div class="snap-label">Annual spending</div>
+      <div class="snap-value" id="snap-spending">$70k</div>
+    </div>
+    <div class="snap-card">
+      <div class="snap-label">FIRE number (today)</div>
+      <div class="snap-value" id="snap-fire">$1.75M</div>
+    </div>
+    <div class="snap-card">
+      <div class="snap-label">Annual contributions</div>
+      <div class="snap-value" id="snap-contributions">$42k</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Milestones -->
+  <div class="section-label">FIRE milestones</div>
+  <div class="milestone-grid" id="milestones-grid"></div>
+
+  <div class="divider"></div>
+
+  <!-- Full FIRE details -->
+  <div class="details-card">
+    <span class="badge badge-full">Full FIRE details</span>
+    <div class="details-inner">
+      <div>
+        <div class="detail-label">Target year</div>
+        <div class="detail-big" id="detail-year">2045</div>
+        <div class="detail-sub" id="detail-age-away">Age ~46 · 19 years away</div>
+      </div>
+      <div>
+        <div class="detail-label">FIRE number (inflation-adjusted)</div>
+        <div class="detail-value" id="detail-fire-num">~$2.55M</div>
+        <div class="detail-sub" id="detail-fire-calc"></div>
+      </div>
+      <div>
+        <div class="detail-label">Projected portfolio at FIRE</div>
+        <div class="detail-value" id="detail-proj">~$2.73M</div>
+        <div class="detail-sub" id="detail-proj-calc"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-card">
+    <div class="section-label">Portfolio growth projection</div>
+    <div class="chart-legend">
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#4A4AE0;"></span> Portfolio value
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#C4C0B4; border: 1px dashed #9E9B92;"></span> FIRE number (inflation-adjusted)
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#2D9B52; border: 1px dashed #2D9B52;"></span> Barista FIRE target
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="fireChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Assumptions -->
+  <div class="section-label">Assumptions</div>
+  <div class="assumptions" id="assumptions-text"></div>
+
+</div>
+
+<footer>
+  firecalc · For educational purposes only. Not financial advice. Results are projections based on constant return assumptions.
+</footer>
+
+<script>
+const CURRENT_YEAR = new Date().getFullYear();
+let chart;
+
+function fmt(n) {
+  if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return '$' + Math.round(n / 1e3) + 'k';
+  return '$' + Math.round(n);
+}
+function fmtApprox(n) {
+  if (n >= 1e6) return '~$' + (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return '~$' + Math.round(n / 1e3) + 'k';
+  return '$' + Math.round(n);
+}
+function val(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function calcCoastYears(target, portfolio, contributions, r) {
+  if (portfolio >= target) return 0;
+  let p = portfolio, y = 0;
+  while (p < target && y < 100) { p = p * (1 + r) + contributions; y++; }
+  return y;
+}
+
+function calcFullFireYear(spending, portfolio, contributions, r, inf, wr) {
+  let p = portfolio, y = 0;
+  while (y < 100) {
+    const adjFire = spending * Math.pow(1 + inf, y) / wr;
+    if (p >= adjFire) break;
+    p = p * (1 + r) + contributions;
+    y++;
+  }
+  return y;
+}
+
+function calcFIRE() {
+  const portfolio = val('portfolio');
+  const spending = val('spending');
+  const contributions = val('contributions');
+  const age = val('age');
+  const r = val('returnRate') / 100;
+  const inf = val('inflation') / 100;
+  const baristaIncome = val('baristaIncome');
+  const wr = val('withdrawalRate') / 100 || 0.04;
+
+  const fireNum = spending / wr;
+
+  // Snapshot
+  document.getElementById('snap-portfolio').textContent = fmt(portfolio);
+  document.getElementById('snap-spending').textContent = fmt(spending);
+  document.getElementById('snap-fire').textContent = fmtApprox(fireNum);
+  document.getElementById('snap-contributions').textContent = fmt(contributions);
+
+  // Coast 65
+  const yearsTo65 = Math.max(0, 65 - age);
+  const coast65Needed = fireNum / Math.pow(1 + r, yearsTo65);
+  const coast65Away = calcCoastYears(coast65Needed, portfolio, contributions, r);
+
+  // Coast 55
+  const yearsTo55 = Math.max(0, 55 - age);
+  const coast55Needed = yearsTo55 > 0 ? fireNum / Math.pow(1 + r, yearsTo55) : fireNum;
+  const coast55Away = calcCoastYears(coast55Needed, portfolio, contributions, r);
+
+  // Barista
+  const baristaNeeded = Math.max(0, (spending - baristaIncome)) / wr;
+  const baristaAway = calcCoastYears(baristaNeeded, portfolio, contributions, r);
+
+  // Full FIRE
+  const fullAway = calcFullFireYear(spending, portfolio, contributions, r, inf, wr);
+  const fullYear = CURRENT_YEAR + fullAway;
+  const inflAdjFire = spending * Math.pow(1 + inf, fullAway) / wr;
+  let projAtFull = portfolio;
+  for (let i = 0; i < fullAway; i++) projAtFull = projAtFull * (1 + r) + contributions;
+
+  function milestoneCard(badgeClass, badgeLabel, subtitle, yearsAway, ageAtFire, desc, colorClass) {
+    const yearStr = yearsAway === 0 ? 'Now ✓' : '~' + (CURRENT_YEAR + yearsAway);
+    const isNow = yearsAway === 0;
+    const awayStr = yearsAway === 0 ? 'Already achieved' : yearsAway + ' year' + (yearsAway !== 1 ? 's' : '') + ' away';
+    return `<div class="milestone-card">
+      <span class="badge ${badgeClass}">${badgeLabel}</span>
+      <div class="milestone-subtitle">${subtitle}</div>
+      <div class="milestone-year ${isNow ? 'now' : colorClass}">${yearStr}</div>
+      <div class="milestone-meta">Age ${Math.round(ageAtFire)} &middot; ${awayStr}</div>
+      <div class="milestone-desc">${desc}</div>
+    </div>`;
+  }
+
+  const c65Proj = fmtApprox(portfolio * Math.pow(1 + r, yearsTo65));
+  const c65DescNow = `Your ${fmt(portfolio)} already grows to ${c65Proj} by 65 at ${Math.round(r * 100)}%/yr — crossing your ${fmtApprox(fireNum)} FIRE number without another dollar contributed.`;
+  const c65DescLater = `Need ${fmtApprox(coast65Needed)} invested. At your current trajectory you'll hit this in year ${coast65Away}, when you could stop all contributions and still retire at 65.`;
+
+  const c55DescNow = `Your portfolio already coasts to your FIRE number by age 55 with no further contributions needed.`;
+  const c55DescLater = `Need ${fmtApprox(coast55Needed)} invested. On your current path you'll reach this in ${coast55Away} year${coast55Away !== 1 ? 's' : ''}, allowing you to stop contributions and retire at 55.`;
+
+  const baristaDesc = `Portfolio hits ${fmtApprox(baristaNeeded)}. It covers ${fmtApprox(Math.max(0, spending - baristaIncome))}/yr via the ${Math.round(wr * 100)}% rule. Part-time work covers the other ${fmt(baristaIncome)} — full-time work becomes optional.`;
+
+  const fullDesc = `Portfolio ${fmtApprox(projAtFull)} exceeds the inflation-adjusted FIRE number of ${fmtApprox(inflAdjFire)}.`;
+
+  document.getElementById('milestones-grid').innerHTML =
+    milestoneCard('badge-coast', 'Coast FIRE · 65', 'Stop investing, retire at 65',
+      coast65Away, age + coast65Away, coast65Away === 0 ? c65DescNow : c65DescLater, 'coast') +
+    milestoneCard('badge-coast', 'Coast FIRE · 55', 'Stop investing, retire at 55',
+      coast55Away, age + coast55Away, coast55Away === 0 ? c55DescNow : c55DescLater, 'coast') +
+    milestoneCard('badge-barista', 'Barista FIRE', 'Part-time work only',
+      baristaAway, age + baristaAway, baristaDesc, 'barista') +
+    milestoneCard('badge-full', 'Full FIRE', 'Never work again',
+      fullAway, age + fullAway, fullDesc, 'full');
+
+  // Full FIRE details
+  document.getElementById('detail-year').textContent = fullYear;
+  document.getElementById('detail-age-away').textContent = `Age ~${Math.round(age + fullAway)} · ${fullAway} years away`;
+  document.getElementById('detail-fire-num').textContent = fmtApprox(inflAdjFire);
+  document.getElementById('detail-fire-calc').textContent = `${fmt(spending)}/yr growing ${Math.round(inf * 100)}%/yr over ${fullAway} years × ${Math.round(1 / wr)}`;
+  document.getElementById('detail-proj').textContent = fmtApprox(projAtFull);
+  document.getElementById('detail-proj-calc').textContent = `${fmt(portfolio)} today + ${fmt(contributions)}/yr compounding at ${Math.round(r * 100)}%`;
+
+  // Chart data
+  const endYear = Math.max(fullYear + 6, CURRENT_YEAR + 26);
+  const labels = [], portData = [], fireData = [], baristaData = [];
+  let pv = portfolio;
+  for (let y = CURRENT_YEAR; y <= endYear; y++) {
+    const yrs = y - CURRENT_YEAR;
+    labels.push(y);
+    portData.push(Math.round(pv));
+    fireData.push(Math.round(spending * Math.pow(1 + inf, yrs) / wr));
+    baristaData.push(Math.round(baristaNeeded));
+    if (y < endYear) pv = pv * (1 + r) + contributions;
+  }
+
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('fireChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Portfolio value',
+          data: portData,
+          borderColor: '#4A4AE0',
+          backgroundColor: 'rgba(74,74,224,0.06)',
+          borderWidth: 2.5,
+          pointRadius: labels.map((_, i) => i % 3 === 0 ? 4 : 0),
+          pointBackgroundColor: '#4A4AE0',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 1.5,
+          tension: 0.3,
+          fill: true,
+        },
+        {
+          label: 'FIRE number (inflation-adjusted)',
+          data: fireData,
+          borderColor: '#C4C0B4',
+          borderWidth: 1.5,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          tension: 0.3,
+          fill: false,
+        },
+        {
+          label: 'Barista FIRE target',
+          data: baristaData,
+          borderColor: '#2D9B52',
+          borderWidth: 1.5,
+          borderDash: [4, 4],
+          pointRadius: 0,
+          tension: 0,
+          fill: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1A1A18',
+          titleColor: '#F7F5F0',
+          bodyColor: '#9E9B92',
+          padding: 12,
+          cornerRadius: 8,
+          callbacks: {
+            label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(ctx.raw)
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { maxTicksLimit: 10, color: '#9E9B92', font: { size: 12 } },
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          border: { color: 'rgba(0,0,0,0.1)' }
+        },
+        y: {
+          ticks: {
+            color: '#9E9B92',
+            font: { size: 12 },
+            callback: v => v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : '$' + Math.round(v / 1e3) + 'k'
+          },
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          border: { color: 'rgba(0,0,0,0.1)' }
+        }
+      }
+    }
+  });
+
+  // Assumptions
+  document.getElementById('assumptions-text').innerHTML =
+    `<strong>Spending:</strong> ${fmt(spending)}/yr, growing ${Math.round(inf * 100)}%/yr &middot; 
+     <strong>Contributions:</strong> ${fmt(contributions)}/yr total &middot; 
+     <strong>Return:</strong> ${Math.round(r * 100)}% nominal &middot; 
+     <strong>Starting portfolio:</strong> ${fmt(portfolio)} &middot; 
+     <strong>Withdrawal rate:</strong> ${Math.round(wr * 100)}% &middot; 
+     <strong>Coast FIRE</strong> uses invested assets only, no new contributions after reaching the coast number.`;
+}
+
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', calcFIRE));
+calcFIRE();
+</script>
+</body>
+</html>
