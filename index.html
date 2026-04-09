@@ -555,19 +555,30 @@ function calcFIRE() {
   document.getElementById('snap-fire').textContent = fmtApprox(fireNum);
   document.getElementById('snap-contributions').textContent = fmt(contributions);
 
-  // Coast 65
+  // Coast 65 — target is inflation-adjusted FIRE number at age 65
   const yearsTo65 = Math.max(0, 65 - age);
-  const coast65Needed = fireNum / Math.pow(1 + r, yearsTo65);
+  const fireAt65 = spending * Math.pow(1 + inf, yearsTo65) / wr;
+  const coast65Needed = fireAt65 / Math.pow(1 + r, yearsTo65);
   const coast65Away = calcCoastYears(coast65Needed, portfolio, contributions, r);
 
-  // Coast 55
+  // Coast 55 — target is inflation-adjusted FIRE number at age 55
   const yearsTo55 = Math.max(0, 55 - age);
-  const coast55Needed = yearsTo55 > 0 ? fireNum / Math.pow(1 + r, yearsTo55) : fireNum;
+  const fireAt55 = spending * Math.pow(1 + inf, yearsTo55) / wr;
+  const coast55Needed = yearsTo55 > 0 ? fireAt55 / Math.pow(1 + r, yearsTo55) : fireAt55;
   const coast55Away = calcCoastYears(coast55Needed, portfolio, contributions, r);
 
-  // Barista
-  const baristaNeeded = Math.max(0, (spending - baristaIncome)) / wr;
-  const baristaAway = calcCoastYears(baristaNeeded, portfolio, contributions, r);
+  // Barista — inflation-adjusted spending gap covered by portfolio at withdrawal rate
+  // We solve year by year since the needed amount also grows with inflation
+  let baristaAway = 0;
+  { let p = portfolio;
+    while (baristaAway < 100) {
+      const adjBaristaNeeded = Math.max(0, spending * Math.pow(1 + inf, baristaAway) - baristaIncome) / wr;
+      if (p >= adjBaristaNeeded) break;
+      p = p * (1 + r) + contributions;
+      baristaAway++;
+    }
+  }
+  const baristaNeeded = Math.max(0, spending * Math.pow(1 + inf, baristaAway) - baristaIncome) / wr;
 
   // Full FIRE
   const fullAway = calcFullFireYear(spending, portfolio, contributions, r, inf, wr);
@@ -590,13 +601,14 @@ function calcFIRE() {
   }
 
   const c65Proj = fmtApprox(portfolio * Math.pow(1 + r, yearsTo65));
-  const c65DescNow = `Your ${fmt(portfolio)} already grows to ${c65Proj} by 65 at ${Math.round(r * 100)}%/yr — crossing your ${fmtApprox(fireNum)} FIRE number without another dollar contributed.`;
-  const c65DescLater = `Need ${fmtApprox(coast65Needed)} invested. At your current trajectory you'll hit this in year ${coast65Away}, when you could stop all contributions and still retire at 65.`;
+  const c65DescNow = `Your ${fmt(portfolio)} already grows to ${c65Proj} by 65 at ${Math.round(r * 100)}%/yr — exceeding your inflation-adjusted FIRE number of ${fmtApprox(fireAt65)} without another dollar contributed.`;
+  const c65DescLater = `Need ${fmtApprox(coast65Needed)} invested today. That amount grows to the inflation-adjusted FIRE number of ${fmtApprox(fireAt65)} by age 65. On your current path you'll hit the coast number in ${coast65Away} year${coast65Away !== 1 ? 's' : ''}.`;
 
-  const c55DescNow = `Your portfolio already coasts to your FIRE number by age 55 with no further contributions needed.`;
-  const c55DescLater = `Need ${fmtApprox(coast55Needed)} invested. On your current path you'll reach this in ${coast55Away} year${coast55Away !== 1 ? 's' : ''}, allowing you to stop contributions and retire at 55.`;
+  const c55DescNow = `Your portfolio already coasts to your inflation-adjusted FIRE number of ${fmtApprox(fireAt55)} by age 55 with no further contributions needed.`;
+  const c55DescLater = `Need ${fmtApprox(coast55Needed)} invested today. That coasts to the inflation-adjusted FIRE number of ${fmtApprox(fireAt55)} by age 55. On your current path you'll reach this in ${coast55Away} year${coast55Away !== 1 ? 's' : ''}.`;
 
-  const baristaDesc = `Portfolio hits ${fmtApprox(baristaNeeded)}. It covers ${fmtApprox(Math.max(0, spending - baristaIncome))}/yr via the ${Math.round(wr * 100)}% rule. Part-time work covers the other ${fmt(baristaIncome)} — full-time work becomes optional.`;
+  const baristaGap = spending * Math.pow(1 + inf, baristaAway) - baristaIncome;
+  const baristaDesc = `Portfolio hits ${fmtApprox(baristaNeeded)}, covering ${fmtApprox(Math.max(0, baristaGap))}/yr (inflation-adjusted gap) via the ${Math.round(wr * 100)}% rule. Part-time work covers the other ${fmt(baristaIncome)} — full-time work becomes optional.`;
 
   const fullDesc = `Portfolio ${fmtApprox(projAtFull)} exceeds the inflation-adjusted FIRE number of ${fmtApprox(inflAdjFire)}.`;
 
